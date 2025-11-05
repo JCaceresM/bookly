@@ -3,7 +3,7 @@
 import { Box, styled, Typography, Button } from '@mui/material';
 
 export const BookingsLayout = styled(Box)(({ theme }) => ({
-  minHeight: 'calc(100vh - 64px)',
+  minHeight: 'calc(100vh - 80px)',
   padding: theme.spacing(3),
 }));
 

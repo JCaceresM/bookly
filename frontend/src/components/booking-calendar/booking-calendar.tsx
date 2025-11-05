@@ -22,11 +22,13 @@ import { DEFAULT_BOOKING_SETTINGS } from './utils/time-slot-generator';
 interface BookingCalendarProps {
   currentUserId: string;
   settings?: BookingSettings;
+  onStatsChange?: () => void;
 }
 
 export function BookingCalendar({
   currentUserId,
   settings = DEFAULT_BOOKING_SETTINGS,
+  onStatsChange,
 }: BookingCalendarProps) {
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
@@ -71,6 +73,7 @@ export function BookingCalendar({
   } = useBookingCalendar({ 
     currentUserId,
     isCalendarConnected: calendarConnected,
+    onRefresh: onStatsChange,
   });
 
   const { slots, availableCount, occupiedCount, myCount, calendarEventCount, conflictCount } = useTimeSlots({

@@ -23,4 +23,7 @@ export async function cancelBooking(bookingId: string) {
     return data;
 }
 
-
+export async function getStats() {
+    const data = await bookingsAPI.getStats();
+    return data;
+}

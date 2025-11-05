@@ -31,7 +31,7 @@ export const swaggerConfig = (app: INestApplication, port: number) => {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup("api/docs", app, document, {
     customSiteTitle: "Bookly API Documentation",
-    customfavIcon: "https://nestjs.com/img/logo-small.svg",
+    customfavIcon: "/favicon.svg",
     customCss: `
       .swagger-ui .topbar { display: none }
       .swagger-ui .info .title { color: #5c6bc0; }

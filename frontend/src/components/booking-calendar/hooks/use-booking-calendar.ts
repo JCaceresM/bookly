@@ -7,6 +7,7 @@ import type { Booking, CreateBookingDto, SlotState, CalendarEvent } from '@/type
 import { cancelBooking, checkConflicts, createBooking, getBookings } from '@/lib/actions/booking';
 import { getCalendarEvents } from '@/lib/actions/calendar';
 import { useSearchParams, useRouter } from 'next/navigation';
+import useStats from '@/hooks/use-stats';
 interface UseBookingCalendarOptions {
   currentUserId: string;
   isCalendarConnected: boolean;

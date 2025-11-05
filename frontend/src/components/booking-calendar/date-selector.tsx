@@ -7,6 +7,7 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import TodayIcon from '@mui/icons-material/Today';
 import { DateSelectorContainer, DateCard, NavButton } from './views';
+import { useState } from 'react';
 
 interface DateSelectorProps {
   selectedDate: Date;
@@ -14,8 +15,9 @@ interface DateSelectorProps {
 }
 
 export function DateSelector({ selectedDate, onDateChange }: DateSelectorProps) {
+  const [currentDate, setCurrentDate] = useState(selectedDate);
   const generateDays = () => {
-    const start = startOfWeek(selectedDate, { weekStartsOn: 1 });
+    const start = startOfWeek(currentDate, { weekStartsOn: 1 });
     return Array.from({ length: 7 }, (_, i) => addDays(start, i));
   };
 
@@ -24,22 +26,22 @@ export function DateSelector({ selectedDate, onDateChange }: DateSelectorProps) 
   const today = startOfDay(new Date());
 
   const handlePrevWeek = () => {
-    onDateChange(addDays(selectedDate, -7));
+    setCurrentDate(addDays(currentDate, -7));
   };
 
   const handleNextWeek = () => {
-    onDateChange(addDays(selectedDate, 7));
+    setCurrentDate(addDays(currentDate, 7));
   };
 
   const handleToday = () => {
-    onDateChange(today);
+    setCurrentDate(today);
   };
 
   return (
     <Box >
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
         <Typography variant="h6" fontWeight={600}>
-          {format(selectedDate, "MMMM yyyy", { locale: enUS })}
+          {format(currentDate, "MMMM yyyy", { locale: enUS })}
         </Typography>
         <Box display="flex" gap={1}>
           <NavButton
