@@ -1,0 +1,60 @@
+# Dependencies
+node_modules
+
+# Testing
+coverage
+*.spec.ts
+*.spec.tsx
+*.test.ts
+*.test.tsx
+
+# Next.js
+.next
+out
+build
+
+# Environment
+.env
+.env.local
+.env.development
+.env.production
+.env*.local
+
+# Git
+.git
+.gitignore
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Documentation
+*.md
+!README.md
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose.yml
+
+# Logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Temp
+tmp
+temp
+
+# Misc
+.eslintcache
+.prettierignore
+

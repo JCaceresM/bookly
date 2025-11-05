@@ -1,0 +1,81 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bookly_postgres
+    restart: unless-stopped
+    ports:
+      - '5435:5432'
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: bookly
+
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - bookly-network
+
+  backend:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: bookly_backend
+    restart: unless-stopped
+    ports:
+      - '3008:3008'
+    environment:
+      DATABASE_URL: "postgresql://postgres:postgres@postgres:5432/bookly?schema=public"
+      JWT_SECRET: "${JWT_SECRET:-your-super-secret-jwt-key-change-this-in-production}"
+      JWT_EXPIRATION: "${JWT_EXPIRATION:-7d}"
+      GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-763154274102-fmsmuttjh4aukc43qu1bp7bc5pmbfcit.apps.googleusercontent.com}"
+      GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET:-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}"
+      GOOGLE_CALLBACK_URL: "${GOOGLE_CALLBACK_URL:-http://localhost:3008/auth/google/callback}"
+      GOOGLE_CALENDAR_CALLBACK_URL: "${GOOGLE_CALENDAR_CALLBACK_URL:-http://localhost:3008/api/calendar/callback}"
+      PORT: 3008
+      NODE_ENV: "${NODE_ENV:-production}"
+      FRONTEND_URL: "${FRONTEND_URL:-http://localhost:3000}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - bookly-network
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3008/api', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: bookly_frontend
+    restart: unless-stopped
+    ports:
+      - '3030:3030'
+    environment:
+      NEXT_PUBLIC_API_URL: "http://localhost:3008"
+      NODE_ENV: "${NODE_ENV:-production}"
+    depends_on:
+      - backend
+    networks:
+      - bookly-network
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3030', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  bookly-network:
+    driver: bridge
+
