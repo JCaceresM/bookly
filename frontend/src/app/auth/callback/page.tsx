@@ -6,7 +6,6 @@ import { CircularProgress } from '@mui/material';
 import { toast } from 'react-toastify';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
-import { SESSION_TOKEN_COOKIE } from '@/constants/cookies';
 import {
   CallbackLayout,
   CallbackContainer,
@@ -25,14 +24,8 @@ function AuthCallbackContent() {
   useEffect(() => {
     const handleCallback = async () => {
       try {
-        const token = searchParams.get('token');
+
         const userParam = searchParams.get('user');
-
-        if (!token) {
-          throw new Error('No authentication token received');
-        }
-
-        document.cookie = `${SESSION_TOKEN_COOKIE}=${token}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
 
         let user = null;
         if (userParam) {

@@ -32,12 +32,19 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException();
     }
     try {
+      const jwtSecret = this.configService.get<string>("JWT_SECRET");
+      if (!jwtSecret) {
+        throw new Error("JWT_SECRET is not configured");
+      }
       const payload = await this.jwtService.verifyAsync(token, {
-        secret: this.configService.get<string>("JWT_SECRET", "dev_secret"),
+        secret: jwtSecret,
       });
 
       request["user"] = payload;
-    } catch {
+    } catch (error) {
+      if (error instanceof Error && error.message === "JWT_SECRET is not configured") {
+        throw error;
+      }
       throw new UnauthorizedException();
     }
     return true;

@@ -20,8 +20,13 @@ async function bootstrap() {
     }),
   );
 
-  // Habilitar CORS
-  app.enableCors();
+  const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3030";
+  app.enableCors({
+    origin: frontendUrl,
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "Accept"],
+  });
 
   const port = parseInt(process.env.PORT ?? "3008");
   swaggerConfig(app, port);
@@ -29,4 +34,8 @@ async function bootstrap() {
   console.log(`🚀 Server is running on http://localhost:${port}`);
   console.log(`📚 API Docs (Swagger): http://localhost:${port}/api/docs`);
 }
-bootstrap();
+
+bootstrap().catch((err) => {
+  console.error("Error starting application:", err);
+  process.exit(1);
+});

@@ -6,9 +6,9 @@ services:
     ports:
       - '5435:5432'
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: bookly
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-bookly}
 
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U postgres']
@@ -27,16 +27,16 @@ services:
     ports:
       - '3008:3008'
     environment:
-      DATABASE_URL: "postgresql://postgres:postgres@postgres:5432/bookly?schema=public"
-      JWT_SECRET: "${JWT_SECRET:-your-super-secret-jwt-key-change-this-in-production}"
-      JWT_EXPIRATION: "${JWT_EXPIRATION:-7d}"
-      GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-763154274102-fmsmuttjh4aukc43qu1bp7bc5pmbfcit.apps.googleusercontent.com}"
-      GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET:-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}"
-      GOOGLE_CALLBACK_URL: "${GOOGLE_CALLBACK_URL:-http://localhost:3008/auth/google/callback}"
-      GOOGLE_CALENDAR_CALLBACK_URL: "${GOOGLE_CALENDAR_CALLBACK_URL:-http://localhost:3008/api/calendar/callback}"
+      DATABASE_URL: "${DATABASE_URL}"
+      JWT_SECRET: "${JWT_SECRET}"
+      JWT_EXPIRATION: "${JWT_EXPIRATION}"
+      GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID}"
+      GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET}"
+      GOOGLE_CALLBACK_URL: "${GOOGLE_CALLBACK_URL}"
+      GOOGLE_CALENDAR_CALLBACK_URL: "${GOOGLE_CALENDAR_CALLBACK_URL}"
       PORT: 3008
-      NODE_ENV: "${NODE_ENV:-production}"
-      FRONTEND_URL: "${FRONTEND_URL:-http://localhost:3000}"
+      NODE_ENV: "${NODE_ENV}"
+      FRONTEND_URL: "${FRONTEND_URL}"
     depends_on:
       postgres:
         condition: service_healthy
@@ -58,8 +58,8 @@ services:
     ports:
       - '3030:3030'
     environment:
-      NEXT_PUBLIC_API_URL: "http://localhost:3008"
-      NODE_ENV: "${NODE_ENV:-production}"
+      NEXT_PUBLIC_API_URL: "${NEXT_PUBLIC_API_URL}"
+      NODE_ENV: "${NODE_ENV}"
     depends_on:
       - backend
     networks:

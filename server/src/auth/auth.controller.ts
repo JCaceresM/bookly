@@ -48,8 +48,26 @@ export class AuthController {
     status: 401,
     description: "Invalid credentials",
   })
-  signIn(@Body() signInDto: SignInDto) {
-    return this.authService.signIn(signInDto.email, signInDto.password);
+  async signIn(@Body() signInDto: SignInDto, @Res({ passthrough: true }) res) {
+    const result = await this.authService.signIn(
+      signInDto.email,
+      signInDto.password,
+    );
+
+    const isProduction = process.env.NODE_ENV === "production";
+    const cookieOptions = {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: "lax" as const,
+      maxAge: 1 * 24 * 60 * 60 * 1000, 
+      path: "/",
+    };
+
+    res.cookie("api.session_token", result.access_token, cookieOptions);
+
+    return {
+      user: result.user,
+    };
   }
 
   @Public()
@@ -132,9 +150,22 @@ export class AuthController {
   async googleAuthRedirect(@Req() req, @Res() res) {
     const result = await this.authService.googleLogin(req);
 
-    // Redirect to frontend with token in URL
-    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3030";
-    const redirectUrl = `${frontendUrl}/auth/callback?token=${result.access_token}&user=${encodeURIComponent(JSON.stringify(result.user))}`;
+    // Configurar cookie segura con el token
+    const isProduction = process.env.NODE_ENV === "production";
+    const cookieOptions = {
+      httpOnly: true, // Previene acceso desde JavaScript (XSS)
+      secure: isProduction, // Solo HTTPS en producción
+      sameSite: "lax" as const, // Permite OAuth redirects (Google Calendar, etc)
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 días en milisegundos
+      path: "/",
+    };
+
+    res.cookie("api.session_token", result.access_token, cookieOptions);
+
+    // Redirect to frontend SIN el token en la URL
+    const frontendUrl = process.env.FRONTEND_URL;
+    const redirectUrl = `${frontendUrl}/auth/callback?user=${encodeURIComponent(JSON.stringify(result.user))}`;
     return res.redirect(redirectUrl);
   }
+
 }

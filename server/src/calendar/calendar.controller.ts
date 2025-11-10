@@ -56,18 +56,18 @@ export class CalendarController {
 
     if (!code || !userId) {
       return {
-        url: `${frontendUrl}/bookings?calendar_error=invalid_params`,
+        url: `${frontendUrl}/calendar/callback?calendar_error=invalid_params`,
       };
     }
 
     try {
       await this.calendarService.connectCalendar(userId, code);
       return {
-        url: `${frontendUrl}/bookings?calendar_connected=true`,
+        url: `${frontendUrl}/calendar/callback?calendar_connected=true`,
       };
     } catch (error) {
       return {
-        url: `${frontendUrl}/bookings?calendar_error=${encodeURIComponent(error.message)}`,
+        url: `${frontendUrl}/calendar/callback?calendar_error=${encodeURIComponent(error.message)}`,
       };
     }
   }

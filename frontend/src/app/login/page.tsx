@@ -1,10 +1,15 @@
-'use client';
-
 import { Typography, Box } from '@mui/material';
 import GoogleButton from '@/components/auth/google-button';
 import { LoginLayout, LoginContainer, LoginPaper, LoginTitle } from './views';
+import { getSession } from '@/lib/auth/get-session';
+import { redirect } from 'next/navigation';
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const session = await getSession();
+  if (session) {
+    redirect('/bookings');
+  }
+
   return (
     <LoginLayout>
       <LoginContainer maxWidth="sm">

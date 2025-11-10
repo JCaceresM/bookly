@@ -8,6 +8,7 @@ class BaseClient {
     try {
       const response = await fetch(`${this.url}${urlPath}`, {
         ...options,
+        credentials: 'include',
         headers: {
           ...options.headers,
           Authorization: `Bearer ${this.token}`,
